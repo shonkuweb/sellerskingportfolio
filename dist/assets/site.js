@@ -19,8 +19,10 @@ matchMedia('(min-width: 731px)').addEventListener('change', event => {
 });
 const form = document.querySelector('#enquiry-form');
 if (form) {
-  if (new URLSearchParams(location.search).get('topic') === 'social') {
-    document.querySelector('#enquiry-topic').value = 'Social platforms';
+  const topicSelect = document.querySelector('#enquiry-topic');
+  const requestedTopic = new URLSearchParams(location.search).get('topic');
+  if (requestedTopic && Array.from(topicSelect.options).some(option => option.value === requestedTopic)) {
+    topicSelect.value = requestedTopic;
   }
   const status = document.querySelector('#enquiry-status');
   const downloadButton = document.querySelector('#download-enquiry');
@@ -28,11 +30,11 @@ if (form) {
   function enquiryText() {
     const fields = new FormData(form);
     return [
-      'Sellersking Infotech enquiry',
+      'SellersKing Infotech enquiry',
       '',
       'Name: ' + fields.get('name').trim(),
       'Email: ' + fields.get('email').trim(),
-      'Topic: ' + fields.get('topic'),
+      'Topic: ' + topicSelect.selectedOptions[0].text,
       '',
       fields.get('message').trim(),
     ].join('\n');
@@ -49,10 +51,10 @@ if (form) {
   }
   form.addEventListener('submit', event => {
     event.preventDefault();
-    const topic = new FormData(form).get('topic');
-    const subject = encodeURIComponent('Sellersking Infotech enquiry: ' + topic);
+    const topic = topicSelect.selectedOptions[0].text;
+    const subject = encodeURIComponent('SellersKing Infotech enquiry: ' + topic);
     const body = encodeURIComponent(enquiryText());
-    location.href = 'mailto:support@sellersking.com?subject=' + subject + '&body=' + body;
+    location.href = 'mailto:' + form.dataset.email + '?subject=' + subject + '&body=' + body;
     status.textContent = 'Your email app can open this draft. You can also copy or download it below.';
   });
   copyButton.addEventListener('click', async () => {
